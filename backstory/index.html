@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backstory: the story behind any Ray County address | Booth Company Real Estate</title>
+<meta name="description" content="Type a Ray County, Missouri address and see old maps going back to 1889, flood zone, soil and elevation. Free, no sign-up.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --green-dark: #1a3d25; --green-mid: #2a5c3a; --gold: #c9a96e; --gold-light: #f0e6c8;
+  --cream: #faf8f4; --cream-mid: #f2ede4; --text-dark: #1e1e1e; --text-mid: #4a4a4a;
+  --text-light: #6f6f6f; --border: #e4ddd1; --warn: #8a5a12; --risk: #9b2c2c;
+}
+body { font-family: 'Jost', sans-serif; color: var(--text-dark); background: var(--cream); line-height: 1.65; font-weight: 300; }
+.container { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+header { background: var(--green-dark); box-shadow: 0 2px 16px rgba(0,0,0,0.2); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; padding: 10px 24px; }
+.header-logo { height: 52px; display: block; }
+header nav a { color: var(--gold-light); text-decoration: none; font-size: 0.95rem; letter-spacing: 0.04em; }
+header nav a:hover { color: #fff; }
+
+.intro { background: var(--green-dark); color: #fff; padding: 36px 0 44px; }
+.eyebrow { color: var(--gold); text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.8rem; font-weight: 500; }
+h1 { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: clamp(2.4rem, 6vw, 3.6rem); line-height: 1.05; margin: 6px 0 10px; }
+.intro p.sub { color: var(--gold-light); max-width: 620px; font-size: 1.08rem; }
+form.search { display: flex; gap: 10px; margin-top: 22px; max-width: 680px; flex-wrap: wrap; }
+form.search input { flex: 1 1 320px; padding: 14px 16px; font: inherit; font-weight: 400; font-size: 1.05rem; border: 2px solid transparent; border-radius: 4px; }
+form.search input:focus { outline: none; border-color: var(--gold); }
+.btn { background: var(--gold); color: var(--green-dark); border: none; padding: 14px 26px; font: inherit; font-weight: 500; font-size: 1rem; letter-spacing: 0.04em; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; }
+.btn:hover { background: #d8bb85; }
+.btn:disabled { opacity: 0.6; cursor: wait; }
+.hint { margin-top: 10px; font-size: 0.9rem; color: var(--gold-light); opacity: 0.85; }
+.hint a { color: var(--gold); cursor: pointer; text-decoration: underline; }
+.status { margin-top: 14px; min-height: 1.4em; font-weight: 400; color: #fff; }
+.status.err { color: #ffd2c2; }
+
+main { padding: 28px 0 50px; }
+.matched { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 600; color: var(--green-dark); margin-bottom: 4px; }
+.matched-note { color: var(--text-light); font-size: 0.9rem; margin-bottom: 14px; }
+
+.map-card { background: #fff; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+#map { height: 480px; background: var(--cream-mid); }
+.map-controls { padding: 14px 18px 16px; border-top: 1px solid var(--border); }
+.years { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.years .lbl { font-weight: 500; color: var(--green-dark); margin-right: 4px; }
+.years button { border: 1px solid var(--border); background: var(--cream); padding: 5px 12px; border-radius: 20px; font: inherit; font-size: 0.92rem; cursor: pointer; color: var(--text-mid); }
+.years button.on { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+.years small { color: var(--text-light); font-size: 0.75rem; margin-left: 3px; }
+.fade { display: flex; align-items: center; gap: 12px; }
+.fade span { font-size: 0.9rem; font-weight: 500; color: var(--green-dark); white-space: nowrap; }
+.fade input { flex: 1; accent-color: var(--green-dark); }
+.map-help { color: var(--text-light); font-size: 0.85rem; margin-top: 6px; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin-top: 20px; }
+.fact { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 18px 20px; }
+.fact h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.16em; color: var(--text-light); font-weight: 500; }
+.fact .big { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 600; color: var(--green-dark); line-height: 1.2; margin: 6px 0 6px; }
+.fact .big.risk { color: var(--risk); }
+.fact .big.warn { color: var(--warn); }
+.fact p { color: var(--text-mid); font-size: 0.95rem; }
+.fact .src { margin-top: 10px; font-size: 0.78rem; color: var(--text-light); }
+.fact .src a { color: var(--text-light); }
+.loading { color: var(--text-light); font-style: italic; }
+.retry { background: none; border: none; color: var(--green-mid); text-decoration: underline; cursor: pointer; font: inherit; }
+
+.deeper { margin-top: 26px; background: var(--cream-mid); border-radius: 6px; padding: 22px 24px; display: flex; gap: 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.deeper p { max-width: 600px; color: var(--text-mid); }
+.deeper strong { color: var(--green-dark); font-weight: 500; }
+.btn-outline { background: transparent; border: 1.5px solid var(--green-dark); color: var(--green-dark); }
+.btn-outline:hover { background: var(--green-dark); color: #fff; }
+
+.fine { color: var(--text-light); font-size: 0.82rem; margin-top: 28px; }
+.fine p + p { margin-top: 6px; }
+footer { background: var(--green-dark); color: var(--gold-light); font-size: 0.88rem; padding: 22px 0; text-align: center; }
+footer a { color: var(--gold); }
+.hidden { display: none !important; }
+@media (max-width: 600px) { #map { height: 360px; } .intro { padding: 26px 0 32px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a href="/"><img src="https://ding-dong.io/images/BCRE%20Cover%204.png" alt="Booth Company Real Estate" class="header-logo"></a>
+    <nav><a href="/">← Back to main site</a></nav>
+  </div>
+</header>
+
+<section class="intro">
+  <div class="container">
+    <p class="eyebrow">Ray County, Missouri</p>
+    <h1>Backstory</h1>
+    <p class="sub">Type an address and see what was there before you: old maps back to 1889, plus flood zone, soil and elevation. Free, and no sign-up.</p>
+    <form class="search" id="search">
+      <input id="addr" type="text" autocomplete="street-address" placeholder="e.g. 100 W Main St, Richmond, MO" aria-label="Street address" required>
+      <button class="btn" id="go" type="submit">Look it up</button>
+    </form>
+    <p class="hint">Out in the country and the address won't match? <a id="tapmode">Tap the spot on a map instead.</a></p>
+    <p class="status" id="status" role="status"></p>
+  </div>
+</section>
+
+<main class="container">
+  <div id="results" class="hidden">
+    <div class="matched" id="matched"></div>
+    <div class="matched-note" id="matched-note"></div>
+
+    <div class="map-card">
+      <div id="map"></div>
+      <div class="map-controls">
+        <div class="years" id="years"><span class="lbl">Old maps:</span><span class="loading">finding maps…</span></div>
+        <div class="fade">
+          <span>Today</span>
+          <input type="range" id="fade" min="0" max="100" value="75" aria-label="Fade between today's satellite photo and the old map">
+          <span id="fade-year">Then</span>
+        </div>
+        <p class="map-help">Slide to fade between today's satellite photo and the old map. Tap anywhere on the map to look up that spot.</p>
+      </div>
+    </div>
+
+    <div class="facts">
+      <div class="fact" id="f-flood"><h3>Flood zone</h3><div class="loading">Checking FEMA…</div></div>
+      <div class="fact" id="f-elev"><h3>Elevation</h3><div class="loading">Checking USGS…</div></div>
+      <div class="fact" id="f-soil"><h3>Soil</h3><div class="loading">Checking USDA…</div></div>
+    </div>
+
+    <div class="deeper">
+      <p><strong>Want the rest of the story?</strong> Ownership, permits, what nearby places sold for: that's harder to dig up, but I'm happy to look into it. No pressure.</p>
+      <a class="btn btn-outline" href="/#contact">Ask Adam</a>
+    </div>
+  </div>
+
+  <div class="fine">
+    <p>What you type goes straight from your browser to public U.S. government map services (Census, FEMA, USGS, USDA). This site doesn't save it.</p>
+    <p>For general interest only. This isn't an official flood determination, survey or appraisal. Lenders and insurers use official flood certifications.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="container">Booth Company Real Estate · 106 W North Main Street, Richmond, MO · <a href="/">ding-dong.io</a></div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+(() => {
+  const RAY_GEOID = '29177';
+  const RAY_CENTER = [39.35, -93.99];
+  const TOPO = 'https://historical1.arcgis.com/arcgis/rest/services/USA_Historical_Topographic_Maps/ImageServer';
+  const FEMA = 'https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query';
+  const $ = id => document.getElementById(id);
+  let map, marker, topoLayer, lookupSeq = 0;
+
+  // ---------- helpers ----------
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  function setStatus(msg, isErr) { $('status').textContent = msg || ''; $('status').classList.toggle('err', !!isErr); }
+  function titleCase(s) { return String(s).toLowerCase().replace(/\b([a-z])/g, c => c.toUpperCase()).replace(/\b(Mo|Ne|Nw|Se|Sw)\b/g, m => m.toUpperCase()); }
+
+  // Census geocoder only speaks JSONP to browsers.
+  function jsonp(url, timeoutMs = 20000) {
+    return new Promise((resolve, reject) => {
+      const cb = '__bs' + Math.random().toString(36).slice(2);
+      const s = document.createElement('script');
+      const t = setTimeout(() => { cleanup(); reject(new Error('timeout')); }, timeoutMs);
+      function cleanup() { clearTimeout(t); delete window[cb]; s.remove(); }
+      window[cb] = data => { cleanup(); resolve(data); };
+      s.onerror = () => { cleanup(); reject(new Error('network')); };
+      s.src = url + '&format=jsonp&callback=' + cb;
+      document.head.appendChild(s);
+    });
+  }
+  async function fetchJson(url, opts = {}, tries = 1, timeoutMs = 15000) {
+    let lastErr;
+    for (let i = 0; i < tries; i++) {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), timeoutMs);
+      try {
+        const r = await fetch(url, { ...opts, signal: ctl.signal });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const j = await r.json();
+        if (j && j.error) throw new Error(j.error.message || 'service error');
+        return j;
+      } catch (e) { lastErr = e; if (i < tries - 1) await new Promise(r => setTimeout(r, 700 * (i + 1))); }
+      finally { clearTimeout(t); }
+    }
+    throw lastErr;
+  }
+  const CENSUS = 'https://geocoding.geo.census.gov/geocoder/geographies/';
+  const censusQs = 'benchmark=Public_AR_Current&vintage=Current_Current&layers=Counties';
+
+  // ---------- map ----------
+  function initMap() {
+    if (map) return;
+    map = L.map('map', { zoomControl: true }).setView(RAY_CENTER, 11);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19, attribution: 'Today: Esri, Maxar, Earthstar Geographics'
+    }).addTo(map);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, opacity: 0.8 }).addTo(map);
+    map.on('click', e => lookupPoint(e.latlng.lat, e.latlng.lng, null));
+  }
+
+  // Old USGS maps, locked to one sheet, drawn as map tiles.
+  const TopoLayer = L.TileLayer.extend({
+    getTileUrl(coords) {
+      const b = this._tileCoordsToBounds(coords);
+      const sw = L.CRS.EPSG3857.project(b.getSouthWest()), ne = L.CRS.EPSG3857.project(b.getNorthEast());
+      const rule = JSON.stringify({ mosaicMethod: 'esriMosaicLockRaster', lockRasterIds: [this.options.rasterId] });
+      return TOPO + '/exportImage?bbox=' + [sw.x, sw.y, ne.x, ne.y].join(',') +
+        '&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image&mosaicRule=' + encodeURIComponent(rule);
+    }
+  });
+  function showTopo(rasterId, label) {
+    if (topoLayer) map.removeLayer(topoLayer);
+    topoLayer = new TopoLayer('', { rasterId, maxZoom: 19, maxNativeZoom: 17, opacity: $('fade').value / 100,
+      attribution: 'Old maps: U.S. Geological Survey, Esri' }).addTo(map);
+    $('fade-year').textContent = label;
+  }
+  $('fade').addEventListener('input', () => { if (topoLayer) topoLayer.setOpacity($('fade').value / 100); });
+
+  async function loadOldMaps(lat, lon, seq) {
+    const box = $('years');
+    box.replaceChildren(el('span', 'lbl', 'Old maps:'), el('span', 'loading', 'finding maps…'));
+    try {
+      const q = new URLSearchParams({ geometry: lon + ',' + lat, geometryType: 'esriGeometryPoint', inSR: '4326',
+        spatialRel: 'esriSpatialRelIntersects', where: '1=1', outFields: 'OBJECTID,Map_Name,Map_Scale,DateCurrent',
+        returnGeometry: 'false', f: 'json' });
+      const j = await fetchJson(TOPO + '/query?' + q, {}, 3);
+      if (seq !== lookupSeq) return;
+      // One button per year; prefer the most detailed sheet for that year.
+      const byYear = new Map();
+      for (const f of j.features || []) {
+        const a = f.attributes; if (!a.DateCurrent) continue;
+        const cur = byYear.get(a.DateCurrent);
+        if (!cur || a.Map_Scale < cur.Map_Scale) byYear.set(a.DateCurrent, a);
+      }
+      const sheets = [...byYear.values()].sort((x, y) => x.DateCurrent - y.DateCurrent);
+      box.replaceChildren(el('span', 'lbl', 'Old maps:'));
+      if (!sheets.length) { box.append(el('span', 'loading', 'none found for this spot')); return; }
+      sheets.forEach(a => {
+        const b = el('button', null, String(a.DateCurrent));
+        b.type = 'button';
+        b.title = a.Map_Name + ' sheet, 1:' + a.Map_Scale.toLocaleString() + (a.Map_Scale <= 24000 ? ' (detailed)' : ' (wide area)');
+        if (a.Map_Scale > 24000) b.append(el('small', null, 'wide'));
+        b.onclick = () => { box.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); showTopo(a.OBJECTID, String(a.DateCurrent));
+          // Wide-area sheets get blurry up close; detailed ones reward zooming in.
+          const want = a.Map_Scale > 24000 ? 13 : 15;
+          if (a.Map_Scale > 24000 ? map.getZoom() > want : map.getZoom() < want) map.setView(marker ? marker.getLatLng() : map.getCenter(), want);
+        };
+        box.append(b);
+      });
+      box.querySelector('button').click(); // start with the oldest
+    } catch (e) {
+      if (seq !== lookupSeq) return;
+      box.replaceChildren(el('span', 'lbl', 'Old maps:'), el('span', 'loading', "couldn't load right now. "));
+      const r = el('button', 'retry', 'Try again'); r.type = 'button'; r.onclick = () => loadOldMaps(lat, lon, seq); box.append(r);
+    }
+  }
+
+  // ---------- facts ----------
+  function fillFact(id, title, big, bigCls, body, srcText, srcHref) {
+    const card = $(id);
+    const kids = [el('h3', null, title), el('div', 'big' + (bigCls ? ' ' + bigCls : ''), big)];
+    if (body) kids.push(el('p', null, body));
+    const src = el('p', 'src', 'Source: ');
+    const a = el('a', null, srcText); a.href = srcHref; a.target = '_blank'; a.rel = 'noopener noreferrer'; src.append(a);
+    kids.push(src);
+    card.replaceChildren(...kids);
+  }
+  function factError(id, title, msg, retryFn) {
+    const r = el('button', 'retry', 'Try again'); r.type = 'button'; r.onclick = retryFn;
+    const p = el('p', 'loading', msg + ' '); p.append(r);
+    $(id).replaceChildren(el('h3', null, title), p);
+  }
+  function factLoading(id, title, msg) { $(id).replaceChildren(el('h3', null, title), el('div', 'loading', msg)); }
+
+  function explainFlood(zone, sub, sfha) {
+    zone = (zone || '').trim(); sub = (sub || '').toUpperCase();
+    if (sub.includes('FLOODWAY')) return ['High risk: floodway', 'risk', "This spot is in the regulatory floodway, the river's main overflow channel. Building here is tightly limited, and flood insurance is required with a federally backed mortgage."];
+    if (sfha === 'T' || /^(A|AE|AH|AO|AR|A99|V|VE)$/.test(zone)) return ['High risk: Zone ' + zone, 'risk', 'This is a special flood hazard area, about a 1% chance of flooding in any year (about 26% over a 30-year mortgage). Flood insurance is required with a federally backed mortgage.'];
+    if (zone === 'X' && sub.includes('0.2 PCT')) return ['Moderate risk: Zone X (shaded)', 'warn', 'Outside the high-risk area, but about a 0.2% chance of flooding in any year. Insurance is optional, and usually cheaper than in high-risk zones.'];
+    if (zone === 'X' && sub.includes('LEVEE')) return ['Moderate risk: behind a levee', 'warn', "Protected by a levee from the 1% annual flood. Levees can fail or be overtopped, so insurance is worth a look even though it isn't required."];
+    if (zone === 'X') return ['Low risk: Zone X', '', 'Mapped as minimal flood hazard. Flood insurance is optional. Heavy rain can still flood low spots, so it pays to look at the lay of the land.'];
+    if (zone === 'D') return ['Not studied: Zone D', 'warn', "FEMA hasn't studied flood risk here, so the risk is unknown rather than low."];
+    return ['Zone ' + zone, '', sub ? titleCase(sub) : 'See the FEMA map for details.'];
+  }
+  async function loadFlood(lat, lon, seq) {
+    factLoading('f-flood', 'Flood zone', 'Checking FEMA…');
+    const q = new URLSearchParams({ geometry: lon + ',' + lat, geometryType: 'esriGeometryPoint', inSR: '4326',
+      spatialRel: 'esriSpatialRelIntersects', outFields: 'FLD_ZONE,ZONE_SUBTY,SFHA_TF', returnGeometry: 'false', f: 'json' });
+    try {
+      const j = await fetchJson(FEMA + '?' + q, {}, 4, 15000);
+      if (seq !== lookupSeq) return;
+      const f = (j.features || [])[0];
+      const fema = 'https://msc.fema.gov/portal/search?AddressQuery=' + encodeURIComponent(lat.toFixed(6) + ',' + lon.toFixed(6));
+      if (!f) return fillFact('f-flood', 'Flood zone', 'Not mapped', 'warn', "FEMA's digital flood map doesn't cover this exact spot.", 'FEMA Flood Map Service Center', fema);
+      const [big, cls, body] = explainFlood(f.attributes.FLD_ZONE, f.attributes.ZONE_SUBTY, f.attributes.SFHA_TF);
+      fillFact('f-flood', 'Flood zone', big, cls, body, 'FEMA National Flood Hazard Layer', fema);
+    } catch (e) {
+      if (seq !== lookupSeq) return;
+      factError('f-flood', 'Flood zone', "FEMA's map service isn't answering right now.", () => loadFlood(lat, lon, seq));
+    }
+  }
+
+  async function loadElevation(lat, lon, seq) {
+    factLoading('f-elev', 'Elevation', 'Checking USGS…');
+    try {
+      const j = await fetchJson('https://epqs.nationalmap.gov/v1/json?x=' + lon.toFixed(6) + '&y=' + lat.toFixed(6) + '&units=Feet&wkid=4326', {}, 3);
+      if (seq !== lookupSeq) return;
+      const v = Number(j.value);
+      if (!isFinite(v) || v < -1000) throw new Error('no value');
+      // The Missouri River along Ray County runs at roughly 680 to 700 ft.
+      const aboveRiver = Math.round((v - 690) / 10) * 10;
+      const body = v >= 730
+        ? 'Roughly ' + aboveRiver.toLocaleString() + ' ft above the Missouri River, which runs at about 680 to 700 ft along Ray County. Height alone doesn\'t decide flood risk, but it helps.'
+        : 'Low ground: close to the level of the Missouri River, which runs at about 680 to 700 ft along Ray County. Worth a careful look at the flood and soil cards.';
+      fillFact('f-elev', 'Elevation', Math.round(v).toLocaleString() + ' ft above sea level', '', body, 'USGS 3D Elevation Program', 'https://www.usgs.gov/3d-elevation-program');
+    } catch (e) {
+      if (seq !== lookupSeq) return;
+      factError('f-elev', 'Elevation', "USGS didn't answer.", () => loadElevation(lat, lon, seq));
+    }
+  }
+
+  const DRAIN = {
+    'Excessively drained': 'Water drains away very fast; it can be droughty.',
+    'Somewhat excessively drained': 'Water drains away fast.',
+    'Well drained': 'Water drains away readily: good for foundations, gardens and septic systems.',
+    'Moderately well drained': 'Drains fairly well, though it can stay wet for short spells in spring.',
+    'Somewhat poorly drained': 'Stays wet for long stretches in wet seasons. Worth asking about basement water and septic.',
+    'Poorly drained': 'Often waterlogged near the surface. Ask about basement water, septic suitability and drainage.',
+    'Very poorly drained': 'Water sits at or near the surface much of the year.'
+  };
+  async function loadSoil(lat, lon, seq) {
+    factLoading('f-soil', 'Soil', 'Checking USDA…');
+    const sql = "SELECT TOP 1 mu.muname, mu.farmlndcl, c.drainagecl FROM mapunit mu " +
+      "LEFT JOIN component c ON c.mukey = mu.mukey AND c.majcompflag = 'Yes' " +
+      "WHERE mu.mukey IN (SELECT * FROM SDA_Get_Mukey_from_intersection_with_WktWgs84('point(" + lon.toFixed(6) + ' ' + lat.toFixed(6) + ")')) " +
+      'ORDER BY c.comppct_r DESC';
+    try {
+      const j = await fetchJson('https://sdmdataaccess.sc.egov.usda.gov/Tabular/post.rest',
+        { method: 'POST', body: new URLSearchParams({ format: 'JSON+COLUMNNAME', query: sql }) }, 3, 20000);
+      if (seq !== lookupSeq) return;
+      const row = j.Table && j.Table[1];
+      if (!row) throw new Error('no soil');
+      const [name, farm, drain] = row;
+      let body = DRAIN[drain] || '';
+      if (farm && /prime farmland/i.test(farm) && !/not prime/i.test(farm)) body = (body ? body + ' ' : '') + 'USDA rates it prime farmland.';
+      else if (farm && /statewide importance/i.test(farm)) body = (body ? body + ' ' : '') + 'USDA rates it farmland of statewide importance.';
+      fillFact('f-soil', 'Soil', name, '', body, 'USDA Web Soil Survey', 'https://websoilsurvey.nrcs.usda.gov/');
+    } catch (e) {
+      if (seq !== lookupSeq) return;
+      factError('f-soil', 'Soil', "USDA's soil service didn't answer.", () => loadSoil(lat, lon, seq));
+    }
+  }
+
+  // ---------- lookups ----------
+  function show(lat, lon, title, note) {
+    const seq = ++lookupSeq;
+    $('results').classList.remove('hidden');
+    initMap();
+    map.invalidateSize();
+    $('matched').textContent = title;
+    $('matched-note').textContent = note;
+    if (marker) marker.setLatLng([lat, lon]); else marker = L.marker([lat, lon]).addTo(map);
+    map.setView([lat, lon], Math.max(map.getZoom(), 15));
+    loadOldMaps(lat, lon, seq);
+    loadFlood(lat, lon, seq);
+    loadElevation(lat, lon, seq);
+    loadSoil(lat, lon, seq);
+  }
+  function outsideRay(name) {
+    setStatus((name ? 'That looks like ' + name + '. ' : "That spot isn't in Ray County. ") + 'Backstory covers Ray County for now; more counties are coming.', true);
+  }
+
+  $('search').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const addr = $('addr').value.trim();
+    if (!addr) return;
+    $('go').disabled = true; setStatus('Looking up the address…');
+    try {
+      const full = /\b(mo|missouri)\b/i.test(addr) ? addr : addr + ', MO';
+      const j = await jsonp(CENSUS + 'onelineaddress?address=' + encodeURIComponent(full) + '&' + censusQs);
+      const m = j.result && j.result.addressMatches && j.result.addressMatches[0];
+      if (!m) { setStatus("Couldn't find that address. Check the spelling, or tap the spot on the map instead.", true); return; }
+      const county = m.geographies && m.geographies.Counties && m.geographies.Counties[0];
+      if (!county || county.GEOID !== RAY_GEOID) { outsideRay(county && county.NAME + ', ' + (m.addressComponents && m.addressComponents.state || '')); return; }
+      setStatus('');
+      show(m.coordinates.y, m.coordinates.x, titleCase(m.matchedAddress), 'Pin placed from public address ranges, so it can be off by a few lots. Tap the map to move it.');
+      $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (e) {
+      setStatus("The address service didn't answer. Try again in a moment.", true);
+    } finally { $('go').disabled = false; }
+  });
+
+  async function lookupPoint(lat, lon) {
+    setStatus('Checking that spot…');
+    try {
+      const j = await jsonp(CENSUS + 'coordinates?x=' + lon.toFixed(6) + '&y=' + lat.toFixed(6) + '&' + censusQs);
+      const county = j.result && j.result.geographies && j.result.geographies.Counties && j.result.geographies.Counties[0];
+      if (!county || county.GEOID !== RAY_GEOID) { outsideRay(county && county.NAME); return; }
+    } catch (e) { /* county check unavailable; carry on */ }
+    setStatus('');
+    show(lat, lon, 'Spot you picked', lat.toFixed(5) + ', ' + lon.toFixed(5));
+  }
+
+  $('tapmode').addEventListener('click', () => {
+    $('results').classList.remove('hidden');
+    initMap(); map.invalidateSize(); map.setView(RAY_CENTER, 11);
+    $('matched').textContent = 'Tap your spot';
+    $('matched-note').textContent = 'Zoom in and tap the place you want to look up.';
+    setStatus('');
+    $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+})();
+</script>
+</body>
+</html>
