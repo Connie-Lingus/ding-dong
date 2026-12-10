@@ -260,6 +260,29 @@ nav ul li a:hover { color: var(--gold); opacity: 1; }
     max-width: 520px;
 }
 
+/* ── BACKSTORY ── */
+.backstory-section {
+    background: var(--green-dark);
+    padding: 64px 0;
+}
+
+.backstory-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+}
+
+.backstory-section .section-title { color: #fff; line-height: 1.15; margin-bottom: 14px; }
+
+.backstory-sub {
+    color: var(--gold-light);
+    max-width: 560px;
+    font-size: 1rem;
+}
+
+.backstory-section .btn-outline { flex-shrink: 0; }
+
 /* ── REVIEWS ── */
 .reviews-section {
     background: var(--cream);
@@ -526,7 +549,8 @@ footer {
     .container { padding: 0 20px; }
 
     .header-logo { height: 44px; }
-    nav ul { gap: 18px; }
+    nav ul { gap: 16px; }
+    .nav-home { display: none; }
     nav ul li a { font-size: 0.74rem; letter-spacing: 0.1em; }
 
     .hero { padding: 64px 0 56px; }
@@ -546,6 +570,10 @@ footer {
         padding: 20px 0 0;
         text-align: center;
     }
+
+    .backstory-section { padding: 52px 0; }
+    .backstory-inner { flex-direction: column; align-items: flex-start; gap: 24px; }
+    .backstory-section .section-title { font-size: 2rem; }
 
     .reviews-section { padding: 56px 0; }
     .reviews-grid { grid-template-columns: 1fr; }

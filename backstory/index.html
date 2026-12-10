@@ -24,6 +24,7 @@ header nav a:hover { color: #fff; }
 
 .intro { background: var(--green-dark); color: #fff; padding: 36px 0 44px; }
 .eyebrow { color: var(--gold); text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.8rem; font-weight: 500; }
+.beta { display: inline-block; vertical-align: middle; margin-left: 12px; font-family: 'Jost', sans-serif; font-size: 0.78rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--green-dark); background: var(--gold); padding: 3px 10px; border-radius: 20px; position: relative; top: -6px; }
 h1 { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: clamp(2.4rem, 6vw, 3.6rem); line-height: 1.05; margin: 6px 0 10px; }
 .intro p.sub { color: var(--gold-light); max-width: 620px; font-size: 1.08rem; }
 form.search { display: flex; gap: 10px; margin-top: 22px; max-width: 680px; flex-wrap: wrap; }
@@ -74,6 +75,8 @@ main { padding: 28px 0 50px; }
 
 .fine { color: var(--text-light); font-size: 0.82rem; margin-top: 28px; }
 .fine p + p { margin-top: 6px; }
+.fine a { color: var(--green-mid); }
+.fine strong { font-weight: 500; color: var(--text-mid); }
 footer { background: var(--green-dark); color: var(--gold-light); font-size: 0.88rem; padding: 22px 0; text-align: center; }
 footer a { color: var(--gold); }
 .hidden { display: none !important; }
@@ -92,7 +95,7 @@ footer a { color: var(--gold); }
 <section class="intro">
   <div class="container">
     <p class="eyebrow">Ray County, Missouri</p>
-    <h1>Backstory</h1>
+    <h1>Backstory<span class="beta">Beta</span></h1>
     <p class="sub">Type an address and see what was there before you: old maps back to 1889, plus flood zone, soil and elevation. Free, and no sign-up.</p>
     <form class="search" id="search">
       <input id="addr" type="text" autocomplete="street-address" placeholder="e.g. 100 W Main St, Richmond, MO" aria-label="Street address" required>
@@ -134,6 +137,7 @@ footer a { color: var(--gold); }
   </div>
 
   <div class="fine">
+    <p><strong>Backstory is in beta.</strong> It's new, it covers Ray County only for now, and the government map services it uses can be slow. If something looks off, <a href="/#contact">let me know</a>.</p>
     <p>What you type goes straight from your browser to public U.S. government map services (Census, FEMA, USGS, USDA). This site doesn't save it.</p>
     <p>For general interest only. This isn't an official flood determination, survey or appraisal. Lenders and insurers use official flood certifications.</p>
   </div>
